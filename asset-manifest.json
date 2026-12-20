@@ -1,12 +1,20 @@
 {
   "files": {
-    "main.css": "/static/css/main.0e28e8f1.css",
-    "main.js": "/static/js/main.bedc822d.js",
+    "main.css": "/static/css/main.ca91a0ff.css",
+    "main.js": "/static/js/main.556ab5b9.js",
     "static/media/decimatedcol.jpg": "/static/media/decimatedcol.00a12b854b18c924c166.jpg",
     "static/media/portrait.jpg": "/static/media/portrait.ae455619a85aaeb6e728.jpg",
+    "static/media/findings.png": "/static/media/findings.224df885c2fc83a48f3c.png",
+    "static/media/workload.png": "/static/media/workload.af9fecac650979117aef.png",
+    "static/media/operation.png": "/static/media/operation.34e71a79b9287315d1f8.png",
     "static/media/Rishabh-Pandey-Resume.pdf": "/static/media/Rishabh-Pandey-Resume.67870c9fa7494ffec185.pdf",
     "static/media/decimated.png": "/static/media/decimated.caf633228dc3abb05f77.png",
+    "static/media/quests.png": "/static/media/quests.254f8f25df16cedac1dd.png",
     "static/media/bombslaughtu.jpeg": "/static/media/bombslaughtu.e8ac188286bde0faf487.jpeg",
+    "static/media/explanation.png": "/static/media/explanation.de95aee45b410b91663b.png",
+    "static/media/players.png": "/static/media/players.5f25d59fbebe6634ad62.png",
+    "static/media/dashboard.png": "/static/media/dashboard.2a1fd38bae01b0a6e5f0.png",
+    "static/media/achievements.png": "/static/media/achievements.a9171d01cfd9730c9043.png",
     "static/media/postonaut.jpg": "/static/media/postonaut.1963366df237b4cc9cb6.jpg",
     "static/media/getmethat.jpg": "/static/media/getmethat.bc774e5a18ffa20f2b19.jpg",
     "static/media/sumoicon.png": "/static/media/sumoicon.c4c0e293da2243843519.png",
@@ -17,11 +25,11 @@
     "static/media/tezoicon.jpg": "/static/media/tezoicon.dc69a5e92165a0f29583.jpg",
     "static/media/kekaicon.jpg": "/static/media/kekaicon.4debda64e4068598e9ac.jpg",
     "index.html": "/index.html",
-    "main.0e28e8f1.css.map": "/static/css/main.0e28e8f1.css.map",
-    "main.bedc822d.js.map": "/static/js/main.bedc822d.js.map"
+    "main.ca91a0ff.css.map": "/static/css/main.ca91a0ff.css.map",
+    "main.556ab5b9.js.map": "/static/js/main.556ab5b9.js.map"
   },
   "entrypoints": [
-    "static/css/main.0e28e8f1.css",
-    "static/js/main.bedc822d.js"
+    "static/css/main.ca91a0ff.css",
+    "static/js/main.556ab5b9.js"
   ]
 }
