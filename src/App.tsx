@@ -1,42 +1,36 @@
-import React, {useState, useEffect} from "react";
-import {
-  Main,
-  Timeline,
-  Expertise,
-  Project,
-  Navigation,
-  Footer,
-} from "./components";
-import FadeIn from './components/FadeIn';
-import './index.scss';
+import { useEffect } from 'react';
+import Career from './components/Career';
+import Contact from './components/Contact';
+import Header from './components/Header';
+import Hero from './components/Hero';
+import Projects from './components/Projects';
+import Skills from './components/Skills';
+import { profile } from './content';
+import useTheme from './useTheme';
 
-function App() {
-    const [mode, setMode] = useState<string>('dark');
+export default function App() {
+  const [theme, toggleTheme] = useTheme();
 
-    const handleModeChange = () => {
-        if (mode === 'dark') {
-            setMode('light');
-        } else {
-            setMode('dark');
-        }
-    }
+  // The browser looks for the section named in the address (as in "/#projects", linked from the game pages) before
+  // React has drawn it, so it has to be found again here. An animated scroll would open the jobs on its way and
+  // stop short, hence "instant" (which this TypeScript version doesn't know yet).
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1));
+    section?.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+  }, []);
 
-    useEffect(() => {
-        window.scrollTo({top: 0, left: 0, behavior: 'smooth'});
-      }, []);
-
-    return (
-    <div className={`main-container ${mode === 'dark' ? 'dark-mode' : 'light-mode'}`}>
-        <Navigation parentToChild={{mode}} modeChange={handleModeChange}/>
-        <FadeIn transitionDuration={700}>
-            <Main/>
-            <Expertise/>
-            <Timeline/>
-            <Project/>
-        </FadeIn>
-        <Footer />
-    </div>
-    );
+  return (
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <Skills />
+        <Career />
+        <Projects />
+        <Contact />
+      </main>
+      <footer className="footer">© {new Date().getFullYear()} {profile.name}</footer>
+    </>
+  );
 }
-
-export default App;
