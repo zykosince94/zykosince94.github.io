@@ -1,46 +1,53 @@
-<html>
-
-<head>
-    <script src="ruffle/ruffle.js"></script>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play Bombslaught, a game by Rishabh Pandey</title>
+    <meta name="description" content="Play Bombslaught in your browser. A game by Rishabh Pandey." />
+    <link rel="icon" href="../favicon.ico" />
+    <link rel="stylesheet" href="game.css" />
     <script>
-        var swfPlayer;
-
-        window.RufflePlayer = window.RufflePlayer || {};
-        window.RufflePlayer.config = {
-            ...window.RufflePlayer,
-            "quality": "high",
-            "frameRate": 60,
-            "allowFullscreen": true,
-            "autoplay": "on"
-        }
-
-        window.addEventListener("DOMContentLoaded", () => {
-            let ruffle = window.RufflePlayer.newest();
-            let player = ruffle.createPlayer();
-            let container = document.getElementById("container");
-            container.appendChild(player);
-            player.ruffle().load("bombslaught.swf");
-            player.style.width = "1280";
-            player.style.height = "720px";
-            swfPlayer = player;
-        });
-
-        goFullscreen = () => {
-            swfPlayer.requestFullscreen();
-        }
+      // Uses the theme chosen on the main page (see src/useTheme.ts).
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch (error) {
+        // Storage can be blocked; the page then stays dark.
+      }
     </script>
-</head>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"></div>
 
-<body style="margin: 10px; background-color: black;">
-    <div id="container" style="display: flex; justify-content: center; align-items: center;"></div>
-    <div style="margin-top:20px; display: flex; justify-content: center;">
-        <button id="fullscreen-btn" onclick="goFullscreen()" style="width: 120px; height: 40px;">
-            Fullscreen
-        </button>
-    </div>
-    <div style="display: flex; justify-content: center;">
-        <h4 style="color:gray">(Keyboard and mouse recommended)</h4>
-    </div>
-</body>
+    <header class="header">
+      <a class="logo" href="../">Rishabh Pandey</a>
+      <a class="back" href="../#projects">All projects</a>
+    </header>
 
+    <!-- The description is the one on the main page, from src/content.ts. src/App.test.tsx checks that they match. -->
+    <main class="game" style="--width: 700; --height: 400">
+      <div id="player" class="player" data-game="bombslaught.swf" data-frame-rate="60">
+        <noscript>Please turn on JavaScript to play.</noscript>
+      </div>
+
+      <div class="info">
+        <p class="kind">Browser game</p>
+        <h1>Bombslaught</h1>
+        <div class="description">
+          <p>
+            A terrorist force is about to invade your homeland, and only you can stop it. Hold the line, upgrade your weapons
+            and defences, and fight through a brutal shoot ’em up.
+          </p>
+        </div>
+        <div class="actions">
+          <button type="button" id="fullscreen" class="button is-primary" hidden>Full screen</button>
+        </div>
+        <p class="note">Best played with a keyboard and mouse.</p>
+        <p class="next">Play next: <a href="decimated.html">Decimated</a></p>
+      </div>
+    </main>
+
+    <script src="ruffle/ruffle.js"></script>
+    <script src="game.js"></script>
+  </body>
 </html>

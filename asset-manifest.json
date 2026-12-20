@@ -1,9 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.445d5754.css",
-    "main.js": "/static/js/main.8c99a997.js",
-    "static/js/453.e7350a0b.chunk.js": "/static/js/453.e7350a0b.chunk.js",
-    "static/media/bg.png": "/static/media/bg.5d4d2c425e8380a7b424.png",
+    "main.css": "/static/css/main.0e28e8f1.css",
+    "main.js": "/static/js/main.bedc822d.js",
     "static/media/decimatedcol.jpg": "/static/media/decimatedcol.00a12b854b18c924c166.jpg",
     "static/media/portrait.jpg": "/static/media/portrait.ae455619a85aaeb6e728.jpg",
     "static/media/Rishabh-Pandey-Resume.pdf": "/static/media/Rishabh-Pandey-Resume.67870c9fa7494ffec185.pdf",
@@ -12,14 +10,18 @@
     "static/media/postonaut.jpg": "/static/media/postonaut.1963366df237b4cc9cb6.jpg",
     "static/media/getmethat.jpg": "/static/media/getmethat.bc774e5a18ffa20f2b19.jpg",
     "static/media/sumoicon.png": "/static/media/sumoicon.c4c0e293da2243843519.png",
+    "static/media/inter-latin-wght-normal.woff2": "/static/media/inter-latin-wght-normal.4f2981d82860061bca3e.woff2",
     "static/media/dodgket.jpg": "/static/media/dodgket.c82acf79e31ff6cc3b3e.jpg",
+    "static/media/shoptypeicon.jpg": "/static/media/shoptypeicon.ae1171c1da5f32b43772.jpg",
+    "static/media/cbicon.jpg": "/static/media/cbicon.290bec1025020647c3d0.jpg",
+    "static/media/tezoicon.jpg": "/static/media/tezoicon.dc69a5e92165a0f29583.jpg",
+    "static/media/kekaicon.jpg": "/static/media/kekaicon.4debda64e4068598e9ac.jpg",
     "index.html": "/index.html",
-    "main.445d5754.css.map": "/static/css/main.445d5754.css.map",
-    "main.8c99a997.js.map": "/static/js/main.8c99a997.js.map",
-    "453.e7350a0b.chunk.js.map": "/static/js/453.e7350a0b.chunk.js.map"
+    "main.0e28e8f1.css.map": "/static/css/main.0e28e8f1.css.map",
+    "main.bedc822d.js.map": "/static/js/main.bedc822d.js.map"
   },
   "entrypoints": [
-    "static/css/main.445d5754.css",
-    "static/js/main.8c99a997.js"
+    "static/css/main.0e28e8f1.css",
+    "static/js/main.bedc822d.js"
   ]
 }
