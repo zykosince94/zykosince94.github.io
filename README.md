@@ -29,5 +29,5 @@ React and TypeScript with Create React App, and plain CSS.
 
 ## Credits and license
 
-MIT, see [LICENSE](LICENSE). The site began from [Yuji Sato's](https://github.com/yujisatojr) portfolio template.
+MIT, see [LICENSE](LICENSE).
 The font is [Inter](https://rsms.me/inter/), and the icons are Google's Material Icons.
