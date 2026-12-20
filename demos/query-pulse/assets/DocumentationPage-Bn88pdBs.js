@@ -504,7 +504,7 @@ Click the P1 row.
   an estimated cost, about ten rows, and a filter on \`customer_id\`.
 - **Raw plan** opens the EXPLAIN JSON that was stored.
 
-![The P1 plan: a Seq Scan on orders flagged "Reads the whole table"](/demos/query-pulse/documentation/screenshots/operation-plan-p1.jpg)
+![The P1 plan: a Seq Scan on orders flagged "Reads the whole table"](/demos/query-pulse/documentation/screenshots/operation-plan-p1.png)
 
 _The plan card, with the AI draft that explains the same finding above it._
 
@@ -527,7 +527,7 @@ to the PostgreSQL source, shows exactly four findings:
 
 None of the controls produces a finding.
 
-![A finding card: the MongoDB collection scan](/demos/query-pulse/documentation/screenshots/findings.jpg)
+![A finding card: the MongoDB collection scan](/demos/query-pulse/documentation/screenshots/findings.png)
 
 _An example card: the rule, confidence, evidence kind, facts and suggested next step._
 
@@ -560,7 +560,7 @@ A minute or two after adding \`Demo MongoDB\`:
   whole collection". There is no capture button: MongoDB plans
   come only from the collector, from a command it holds in memory.
 
-![The M1 plan: a COLLSCAN on shop.orders](/demos/query-pulse/documentation/screenshots/mongodb-plan-m1.jpg)
+![The M1 plan: a COLLSCAN on shop.orders](/demos/query-pulse/documentation/screenshots/mongodb-plan-m1.png)
 
 _The COLLSCAN filter shows the field name with \`?\` in place of the value._
 
@@ -595,7 +595,7 @@ written in advance for all seven planted problems. Open the AI assistant on P1:
 - **View what is sent** shows the exact redacted evidence bundle: the rule, facts, plan nodes,
   and table or index samples. It contains no host, username, password or query literal.
 
-![The AI assistant showing a sample explanation and draft](/demos/query-pulse/documentation/screenshots/ai-assistant.jpg)
+![The AI assistant showing a sample explanation and draft](/demos/query-pulse/documentation/screenshots/ai-assistant.png)
 
 _Every claim cites an evidence id; the draft is text to copy, never run._
 
@@ -1239,7 +1239,7 @@ quickly:
 2. Why is it slow? What does the plan do?
 3. What should I change, and what evidence supports that?
 
-![The Workload page with source health, the ranked explorer and the calls-vs-mean chart](/demos/query-pulse/documentation/screenshots/workload-home.jpg)
+![The Workload page with source health, the ranked explorer and the calls-vs-mean chart](/demos/query-pulse/documentation/screenshots/workload-home.png)
 
 _The Workload page: source health, one ranking across PostgreSQL and MongoDB, and the calls-vs-mean chart._
 
@@ -1709,7 +1709,7 @@ The operation page shows:
 - The operation's findings.
 - A plan viewer for its engine.
 
-![The operation page for the hot orders lookup](/demos/query-pulse/documentation/screenshots/operation-p1.jpg)
+![The operation page for the hot orders lookup](/demos/query-pulse/documentation/screenshots/operation-p1.png)
 
 _The operation page: the normalized statement, the window's metrics, per-minute history and the findings that cite it._
 
@@ -1720,7 +1720,7 @@ cost (\`startup..total\`), rows, width, and its share of the plan cost. Filters,
 join conditions and sort keys are shown. **Seq Scan** nodes are highlighted "Reads the whole
 table". The raw EXPLAIN JSON is available under **Raw plan**.
 
-![The PostgreSQL plan viewer highlighting a sequential scan on orders](/demos/query-pulse/documentation/screenshots/operation-plan-p1.jpg)
+![The PostgreSQL plan viewer highlighting a sequential scan on orders](/demos/query-pulse/documentation/screenshots/operation-plan-p1.png)
 
 _The Seq Scan is flagged "Reads the whole table"; the same card shows the finding's AI draft above the plan._
 
@@ -1746,7 +1746,7 @@ The winning plan is shown as stages from the root down to the scan:
 There is no capture button. MongoDB plans come from the collector, from a command it holds in
 memory; a missing plan explains that.
 
-![The MongoDB plan viewer showing a COLLSCAN](/demos/query-pulse/documentation/screenshots/mongodb-plan-m1.jpg)
+![The MongoDB plan viewer showing a COLLSCAN](/demos/query-pulse/documentation/screenshots/mongodb-plan-m1.png)
 
 _A filtered find on \`shop.orders\` with no index becomes a COLLSCAN, flagged "Reads the whole collection"._
 
@@ -1755,7 +1755,7 @@ _A filtered find on \`shop.orders\` with no index becomes a COLLSCAN, flagged "R
 The Findings page has status tabs **Open**, **Dismissed** and **Resolved**, each with a count,
 plus **Source** and **Rule** filters. The filters live in the URL.
 
-![The Findings page with an open collection-scan finding](/demos/query-pulse/documentation/screenshots/findings.jpg)
+![The Findings page with an open collection-scan finding](/demos/query-pulse/documentation/screenshots/findings.png)
 
 _Each card carries its rule, confidence, evidence kind, facts and suggested next step._
 
@@ -1798,7 +1798,7 @@ On a finding, the AI assistant is collapsed until opened. It can:
 - **Explain this finding** in plain language.
 - **Draft a fix** to review, as SQL or a \`mongosh\` command.
 
-![The AI assistant showing a sample explanation and a drafted fix](/demos/query-pulse/documentation/screenshots/ai-assistant.jpg)
+![The AI assistant showing a sample explanation and a drafted fix](/demos/query-pulse/documentation/screenshots/ai-assistant.png)
 
 _Sample answers are labelled and cite the evidence they came from; the drafted SQL is text to copy, never run._
 
@@ -1851,7 +1851,7 @@ Each source detail page shows what works and what does not, with the reason and 
 The fix box has a **Copy** button. The checklist reflects the last successful check; a failing
 source still shows its last known capabilities.
 
-![A source detail page with collection charts and the capability checklist](/demos/query-pulse/documentation/screenshots/source-capabilities.jpg)
+![A source detail page with collection charts and the capability checklist](/demos/query-pulse/documentation/screenshots/source-capabilities.png)
 
 _The checklist names exactly which feature is unavailable and what to change; the collection panel sits above it._
 

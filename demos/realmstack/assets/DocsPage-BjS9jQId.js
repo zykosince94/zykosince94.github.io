@@ -43,7 +43,7 @@ inventory, currency, XP, rankings, achievements, quests, cloud saves and moderat
 is deliberately not a game server. It does not run matchmaking, realtime play, chat,
 payments or anti-cheat.
 
-![The RealmStack dashboard with player activity, concurrent players and daily active players](./screenshots/dashboard.jpg)
+![The RealmStack dashboard with player activity, concurrent players and daily active players](./screenshots/dashboard.png)
 
 ## What is in the box
 
@@ -109,7 +109,7 @@ credential's environment is a \`404\`, not a \`403\`.
 The tabs are available inside the dashboard and at the public \`#/docs\` page. A copy of
 the OpenAPI contract is available for download from the sidebar of the API reference.
 
-![The documentation page with search, category tabs, page navigation and the API reference](./screenshots/docs-page.jpg)
+![The documentation page with search, category tabs, page navigation and the API reference](./screenshots/docs-page.png)
 
 ## License
 
@@ -203,7 +203,7 @@ curl -s http://localhost:8080/v1/players/login \\
 The dashboard's **Test client** does the same thing: it registers or signs in a demo
 player the way a game client would, so you have players to manage under **Players**.
 
-![The Test client for registering or signing in a demo player](./screenshots/test-client.jpg)
+![The Test client for registering or signing in a demo player](./screenshots/test-client.png)
 
 ## 4. Make a trusted write
 
@@ -293,7 +293,7 @@ Vite serves the dashboard on \`:5173\` and proxies \`/v1\` to \`VITE_API_PROXY_T
 `,jd='The features share a small set of ideas. Understanding these once makes the rest of the\nAPI predictable.\n\n## Tenancy: projects and environments\n\nA **project** is one game. It owns one or more **environments**, typically `development`\nand `production`. Configuration, credentials, players, ledgers and leaderboards are all\nscoped to one environment. A player in one project or environment is invisible to every\nother project and environment.\n\nThere are two environment identifiers:\n\n| Identifier | What it is | Where it is used |\n|---|---|---|\n| `public_id` | A non-secret string such as `pub_realmstack_demo_dev` | Client registration/login and public leaderboard reads |\n| `id` | The internal UUID | Dashboard routes and server credentials |\n\nThe public ID selects a tenant; it is not proof of authorization. Never ship a server\ncredential in a game client. A server credential is an environment-scoped secret of the\nform `prefix.secret`; only a hash is stored and the secret is shown once.\n\nScope is always resolved from the authenticated principal:\n\n- Dashboard user token: the projects the user owns.\n- Player token: the player\'s project and environment.\n- Server credential: the credential\'s project and environment.\n- Public registration/login: the environment named by `public_environment_id`.\n\nMalformed UUID path parameters return `404`. An existing UUID from another tenant also\nreturns `404`; the API never confirms that it exists elsewhere.\n\n## Configuration: draft, validate, publish\n\nEach environment has exactly one editable **draft** and any number of immutable published\n**versions**.\n\n```text\nedit definition routes ──► draft ── validate ──► publish ──► immutable version\n                                                                  │\n                                                       runtime reads only this\n```\n\n- Definition edits change only the draft. They do not affect players until published.\n- `POST .../configurations/validate` checks a supplied body, or the stored draft when the\n  body is empty, without saving.\n- `POST .../configurations/publish` validates the whole draft and writes a version with\n  `created_by`. A publish is all-or-nothing.\n- A new **progression version** is created only when the XP thresholds changed.\n- Rollback republishes an earlier version as a new version. History is never rewritten.\n- Removed definitions are deactivated, not deleted. Existing ledger rows still reference\n  them.\n\nSome changes are refused once history depends on them: the direction or season of a\nleaderboard with scores, a stat switching between counter and flag after values exist, and\nan accepted quest changing `repeat` or reordering its existing stages. Use a new key for a\nnew meaning.\n\nThe draft may contain `editor_layout`, which stores quest-canvas positions. Publishing\nignores it.\n\n## Idempotency\n\nEvery mutation that moves value or changes player state requires an `Idempotency-Key`\nheader. The platform computes a hash from the authenticated actor, route and normalized\npayload, then stores the result in the same transaction as the change.\n\n- Same key + same payload → the stored result is replayed with its original status.\n- Same key + different payload → `409 IDEMPOTENCY_CONFLICT`.\n- Keys are namespaced by actor kind (`player`, `server`, `admin`) and target player, so a\n  dashboard action cannot replay or conflict with a game server or player key.\n- Failed validation does not store a result; fix the request and retry.\n- Idempotency records expire after 30 days. A key replayed after expiry is treated as new,\n  so do not retry a write after more than 30 days.\n- In `POST /v1/server/batch`, each entry carries its own key and runs in its own savepoint.\n\nGenerate a fresh key per logical action. Reuse it only when retrying that same action.\n\n## Ledgers and state\n\nBalances, item stacks, XP and score submissions are current state. Every change also\nwrites an immutable row to a ledger:\n\n| Ledger | What it records |\n|---|---|\n| `economy_transactions` | Grants, consumes, credits, spends, balance after |\n| `xp_transactions` | XP awards and their amounts |\n| `stat_transactions` | Counter increments and flag sets |\n| `score_submissions` | Every accepted score |\n| `quest_claims` / `achievement_claims` | Exactly what was claimed, when and by whom |\n\nDatabase triggers reject `UPDATE` and `DELETE` on these ledgers. Corrections are\ncompensating rows, never edits. Balances and stacks are changed with one atomic conditional\nstatement, so concurrent spends cannot drive a balance below zero and a stack cannot\nexceed its limit.\n\nEvery ledger row carries a `source`: `api`, `achievement` or `quest`. Goal evaluation\ncounts only `source=\'api\'` rows, so a reward paid by one claim cannot complete another\ngoal. Dashboard management writes use `api` as well.\n\n## The goal engine\n\nAchievements and quests share one deterministic evaluator. Progress is derived on read\nfrom the published definitions, the immutable ledgers, the player\'s pinned progression,\nacceptance records and the current time. Progress is never stored.\n\nConditions come from a closed set. There are no scripts, expressions or custom code.\n\n| Condition | Fields | Counts |\n|---|---|---|\n| `xp_total` | `target` | API-sourced XP in the window |\n| `level_reached` | `target` | Pinned curve + API-sourced XP (state, window ignored) |\n| `item_granted` | `item_key` (optional), `target` | Granted quantity in the window; omitted key means any item |\n| `item_consumed` | `item_key` (optional), `target` | Consumed quantity in the window |\n| `currency_earned` | `currency_key`, `target` | Credited amount in the window |\n| `currency_spent` | `currency_key`, `target` | Spent amount in the window |\n| `leaderboard_score` | `leaderboard_key`, `target` | Best score in the window and season; direction decides at-least/at-most |\n| `stat` | `stat_key`, `target` | Sum of counter increments in the window |\n| `flag` | `flag_key` | Flag is set (state, window ignored) |\n\nEvery evaluation has a counting window `[from, until)`:\n\n- Achievements count all time.\n- Quests count from acceptance, or the later start of the current repeat period, until\n  the earlier of the period end and the availability-window end.\n\nFlags are set-only and XP only grows, so state conditions never revert. `level_reached`\nuses the player\'s pinned curve and API-awarded XP, which is why claim XP never completes\nanother level goal.\n\n## Quests: state versus goals\n\nA quest moves through `locked → available → active → completed → claimed`, with `upcoming`\nand `expired` for windowed quests. Status precedence is: `claimed`, `locked`, `upcoming`,\n`expired`, `completed`, `active`, `available`.\n\n- A quest is **locked** while a required quest or achievement is incomplete.\n- **Accepting** is allowed only while the quest is available and inside its window.\n- **Abandoning** returns it to available, keeps already claimed rewards, and accepting\n  again restarts progress from a new acceptance time.\n- **Stages complete strictly in order.** A counted condition still counts everything in\n  the window, whichever stage is current. When a step must happen after an earlier step,\n  report it with a flag.\n- **Claims** pay every earned but unclaimed stage reward plus the completion reward in one\n  transaction. Each stage reward and the completion reward can be claimed once per period.\n\n## Time\n\nAll timestamps are UTC RFC3339. Windows and seasons are start-inclusive, end-exclusive.\nDaily quests reset at 00:00 UTC and use a `YYYY-MM-DD` period key. Weekly quests reset at\nMonday 00:00 UTC and use an ISO week key such as `2026-W47`. Non-repeating quests use an\nempty period key.\n\nThe server uses one clock for token expiry, seasons, quest windows and the timestamps it\nstores, so comparisons stay consistent. Tests can replace that clock.\n\n## Responses and errors\n\nSuccess and failure share an envelope:\n\n```json\n{ "data": {}, "meta": { "request_id": "..." } }\n```\n\n```json\n{\n  "error": { "code": "INSUFFICIENT_FUNDS", "message": "...", "details": {} },\n  "meta": { "request_id": "..." }\n}\n```\n\nValidation failures are `422` with `details.errors` as a list of\n`{ "field": "achievements[2].conditions[0].stat_key", "message": "..." }`. The field is a\nJSON path, so a dashboard can place the message next to the input. Some configuration\nfailures use `INVALID_CONFIGURATION`; single-definition edits use `VALIDATION_ERROR`.\n\n| Status | Meaning |\n|---|---|\n| `400` | Malformed JSON or an invalid field format |\n| `401` | Missing, invalid or expired authentication |\n| `403` | Authenticated but not allowed (wrong claim policy, banned player) |\n| `404` | Missing, or outside the caller\'s tenant scope |\n| `409` | Idempotency conflict or conflicting state (already claimed, save version) |\n| `422` | Business validation failure (insufficient funds, stack limit, not completed) |\n| `429` | Rate limit or quota exceeded; honour `Retry-After` |\n| `500` | Unexpected failure; the response never leaks internals |\n\n## Authentication styles\n\n| Style | Header / selector | Used by |\n|---|---|---|\n| Dashboard user | `Authorization: Bearer <user JWT>` | Project and configuration routes, player management, bans, activity |\n| Player | `Authorization: Bearer <player JWT>` | `/v1/players/me/...`, score submission |\n| Server | `X-Server-Credential: <prefix.secret>` | Grants, credits, XP, stats/flags, trusted claims, batch, server saves |\n| Public | `environment_id` query or `X-Public-Environment` header | Player registration/login, leaderboard reads |\n\nDashboard access tokens last 15 minutes. The dashboard keeps its refresh token in an\nhttpOnly, rotating cookie (`rs_dashboard_refresh`) and renews silently. Player access\ntokens are also short-lived; the player client holds the opaque refresh token and rotates\nit at `/v1/players/refresh`. Reusing a rotated refresh token revokes its whole family.\n',Ud=`A player belongs to exactly one project and environment. Identity is unique within that
 environment, not globally. The same email may be a different player in another tenant.
 
-![A player profile with balances, management tabs and stats and flags open](./screenshots/players.jpg)
+![A player profile with balances, management tabs and stats and flags open](./screenshots/players.png)
 
 ## Registration and login
 
@@ -432,7 +432,7 @@ idempotency) holds. See the **Player management** guide for the full list.
 come from the published configuration, every change is idempotent, and every change writes
 an immutable ledger row in the same transaction.
 
-![The inventory and economy catalog with the item metadata map and currency editors](./screenshots/catalog.jpg)
+![The inventory and economy catalog with the item metadata map and currency editors](./screenshots/catalog.png)
 
 ## Definitions
 
@@ -476,7 +476,7 @@ Balances are integer minor units and can never be negative.
 
 ## Item operations
 
-![A player's inventory and balances in the Players screen](./screenshots/player-inventory.jpg)
+![A player's inventory and balances in the Players screen](./screenshots/player-inventory.png)
 
 | Operation | Who | Request | Effect |
 |---|---|---|---|
@@ -806,7 +806,7 @@ configuration only; player actions live in Players.
 game-world events as **stats** and **flags**. **Achievements** are passive goals evaluated
 from those reports and the existing economy, XP and score ledgers.
 
-![An achievement editor open beside the card grid](./screenshots/achievements.jpg)
+![An achievement editor open beside the card grid](./screenshots/achievements.png)
 
 ## Stats and flags
 
@@ -955,7 +955,7 @@ numbers beside the achievement list.
 claims rewards. One model covers story quests, side quests, repeatable quests and timed
 event quests.
 
-![The quest canvas with the quest editor open beside the graph](./screenshots/quests.jpg)
+![The quest canvas with the quest editor open beside the graph](./screenshots/quests.png)
 
 ## Definition
 
@@ -1305,7 +1305,7 @@ The dashboard charts add a table view and a keyboard/hover readout for accessibi
 assistant drafts configuration and a human reviews and publishes it. Every other feature
 works with AI disabled.
 
-![The AI assistant generating 10 enchanted swords with the proposal JSON open](./screenshots/ai-assistant.jpg)
+![The AI assistant generating 10 enchanted swords with the proposal JSON open](./screenshots/ai-assistant.png)
 
 ## Enabling it
 
