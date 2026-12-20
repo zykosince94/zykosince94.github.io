@@ -11,6 +11,10 @@
 # production
 /build
 
+# demo generator (its output, public/demos/, is committed)
+# The leading slash matters: "demos/" would also ignore public/demos/.
+/demos/
+
 # misc
 .DS_Store
 .env.local
@@ -21,3 +25,5 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+CLAUDE.md
+AGENTS.md
